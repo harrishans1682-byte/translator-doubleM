@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline Translator Pro</title>
+    <!-- Favicon dengan M warna Biru dan M warna Hitam -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23ffffff'/%3E%3Ctext x='50' y='68' font-family='system-ui, -apple-system, sans-serif' font-weight='900' font-size='52' text-anchor='middle' letter-spacing='-3'%3E%3Ctspan fill='%232563eb'%3EM%3C/tspan%3E%3Ctspan fill='%23000000'%3EM%3C/tspan%3E%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f6f8fb 0%, #e5ebf4 100%);
+            min-height: 100vh;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        textarea {
+            resize: none;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+            border-color: #3b82f6;
+        }
+        
+        .btn-hover {
+            transition: all 0.2s ease;
+        }
+        
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <main class="w-full max-w-5xl py-4">
+        <!-- Header -->
+        <header class="text-center mb-6">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 tracking-tight mb-2 flex items-center justify-center gap-3">
+                <span class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white shadow-md border border-gray-200/80 text-2xl font-black tracking-tighter select-none">
+                    <span class="text-blue-600">M</span><span class="text-black">M</span>
+                </span>
+                <span>Translator & AI Pro</span>
+            </h1>
+            <p class="text-gray-500 font-medium">Solusi Lengkap Penerjemah & Komunikasi AI Profesional</p>
+            
+            <!-- Navigation Tabs -->
+            <div class="inline-flex p-1.5 bg-gray-200/70 backdrop-blur-md rounded-2xl mt-5 border border-gray-300/50 shadow-inner">
+                <button id="tabTranslator" class="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-blue-600 shadow-sm">
+                    <i class="fa-solid fa-language text-base"></i> Penerjemah
+                </button>
+                <button id="tabAI" class="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition-all text-gray-600 hover:text-gray-900">
+                    <i class="fa-solid fa-robot text-base text-purple-600"></i> AI Assistant
+                </button>
+            </div>
+        </header>
+
+        <!-- TRANSLATOR VIEW -->
+        <div id="translatorView" class="glass-panel rounded-3xl p-6 md:p-8 flex flex-col gap-6">
+            
+            <!-- Controls (Language Selection & Swap) -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-gray-50 p-2 rounded-2xl border border-gray-100">
+                <!-- Source Language -->
+                <div class="w-full sm:w-2/5">
+                    <select id="sourceLang" class="w-full bg-transparent text-gray-700 font-semibold py-3 px-4 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors appearance-none focus:outline-none text-center sm:text-left">
+                        <option value="en" selected>English</option>
+                        <option value="id">Indonesian (Bahasa Indonesia)</option>
+                        <option value="es">Spanish (Español)</option>
+                        <option value="fr">French (Français)</option>
+                    </select>
+                </div>
+
+                <!-- Swap Button -->
+                <button id="swapBtn" class="flex-shrink-0 w-12 h-12 flex items-center justify-center rounded-full bg-white border border-gray-200 text-gray-500 hover:text-blue-500 hover:border-blue-300 hover:bg-blue-50 transition-all shadow-sm z-10" aria-label="Swap Languages">
+                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                </button>
+
+                <!-- Target Language -->
+                <div class="w-full sm:w-2/5">
+                    <select id="targetLang" class="w-full bg-transparent text-gray-700 font-semibold py-3 px-4 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors appearance-none focus:outline-none text-center sm:text-right">
+                        <option value="en">English</option>
+                        <option value="id" selected>Indonesian (Bahasa Indonesia)</option>
+                        <option value="es">Spanish (Español)</option>
+                        <option value="fr">French (Français)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Text Areas Container -->
+            <div class="flex flex-col md:flex-row gap-6 relative">
+                
+                <!-- Input Area -->
+                <div class="w-full md:w-1/2 flex flex-col relative group">
+                    <textarea id="inputText" class="w-full h-64 p-5 bg-gray-50 border border-gray-200 rounded-2xl text-gray-800 text-lg placeholder-gray-400 focus:bg-white" placeholder="Type or paste text here..."></textarea>
+                    
+                    <!-- Input Utilities -->
+                    <div class="absolute bottom-4 right-4 flex gap-1 items-center bg-white/80 px-2 py-1 rounded-full shadow-sm backdrop-blur-md border border-gray-200">
+                        <span id="wordCount" class="text-xs text-gray-500 font-semibold px-2">0 / 1000 kata</span>
+                        <button id="speakSourceBtn" class="text-gray-400 hover:text-blue-600 p-2 rounded-full hover:bg-blue-50 transition-colors" title="Dengarkan teks asal">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                        <button id="clearBtn" class="text-gray-400 hover:text-red-500 p-2 rounded-full hover:bg-red-50 transition-colors" title="Clear text">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Divider for Desktop -->
+                <div class="hidden md:block w-px bg-gray-200 absolute left-1/2 top-0 bottom-0 transform -translate-x-1/2"></div>
+
+                <!-- Output Area -->
+                <div class="w-full md:w-1/2 flex flex-col relative">
+                    <textarea id="outputText" class="w-full h-64 p-5 bg-blue-50/50 border border-blue-100 rounded-2xl text-gray-800 text-lg focus:bg-white" placeholder="Translation will appear here..." readonly></textarea>
+                    
+                    <!-- Output Utilities -->
+                    <div class="absolute bottom-4 right-4 flex gap-1 bg-white/80 px-2 py-1 rounded-full shadow-sm backdrop-blur-md border border-gray-200">
+                        <button id="speakTargetBtn" class="text-gray-400 hover:text-blue-600 p-2 rounded-full hover:bg-blue-50 transition-colors" title="Dengarkan hasil terjemahan">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                        <button id="copyBtn" class="text-gray-400 hover:text-blue-600 p-2 rounded-full hover:bg-blue-50 transition-colors" title="Copy to clipboard">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Area -->
+            <div class="flex items-center justify-between mt-2">
+                <div id="statusMsg" class="text-sm text-green-600 font-medium opacity-0 transition-opacity">
+                    <i class="fa-solid fa-check-circle mr-1"></i> Copied to clipboard!
+                </div>
+                
+                <button id="translateBtn" class="btn-hover bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-xl shadow-lg flex items-center gap-2 ml-auto">
+                    <i class="fa-solid fa-language text-xl"></i>
+                    <span>Translate Now</span>
+                </button>
+            </div>
+            
+            <div class="text-xs text-gray-400 text-center mt-4">
+                * Note: Pemrosesan kini menggunakan layanan publik gratis untuk menerjemahkan semua kalimat tanpa batasan kamus lokal (Max 1000 kata).
+            </div>
+        </div>
+
+        <!-- AI ASSISTANT VIEW -->
+        <div id="aiView" class="glass-panel rounded-3xl p-6 md:p-8 flex flex-col gap-6 hidden">
+            <!-- AI Header & Controls -->
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-gray-100 pb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                        <i class="fa-solid fa-sparkles text-purple-600"></i> Asisten Komunikasi AI
+                    </h2>
+                    <p class="text-xs text-gray-500">Konsultasikan kalimat, konsultasi bahasa, penyempurnaan teks, dan draf profesional</p>
+                </div>
+
+                <!-- Tone Selection & Key Config -->
+                <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                    <button id="apiKeyModalBtn" class="bg-amber-100 hover:bg-amber-200 text-amber-700 text-xs font-semibold py-2 px-3 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-key"></i>
+                        <span id="apiKeyBtnText">Set API Key</span>
+                    </button>
+
+                    <label for="aiTone" class="text-xs font-semibold text-gray-600 whitespace-nowrap"><i class="fa-solid fa-sliders mr-1"></i> Gaya Bahasa:</label>
+                    <select id="aiTone" class="bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold py-2 px-3 rounded-xl focus:outline-none focus:border-purple-500 cursor-pointer w-full md:w-auto">
+                        <option value="formal" selected>Formal & Profesional</option>
+                        <option value="business">Bisnis & Diplomatik</option>
+                        <option value="academic">Akademis & Rinci</option>
+                        <option value="casual">Santai & Ramah</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Quick Action Presets -->
+            <div class="flex flex-wrap gap-2">
+                <button class="ai-preset-btn text-xs bg-purple-50 hover:bg-purple-100 text-purple-700 font-medium py-1.5 px-3 rounded-lg border border-purple-200 transition-colors" data-prompt="Tolong perbaiki dan poles teks ini agar tampak lebih profesional, jelas, dan tanpa kesalahan tata bahasa: ">
+                    <i class="fa-solid fa-pen-nib mr-1"></i> Polis Teks
+                </button>
+                <button class="ai-preset-btn text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium py-1.5 px-3 rounded-lg border border-blue-200 transition-colors" data-prompt="Tuliskan draf email resmi dan profesional mengenai hal berikut: ">
+                    <i class="fa-solid fa-envelope mr-1"></i> Draf Email Resmi
+                </button>
+                <button class="ai-preset-btn text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-medium py-1.5 px-3 rounded-lg border border-emerald-200 transition-colors" data-prompt="Jelaskan arti, nuansa budaya, dan tata bahasa dari kalimat ini secara rinci: ">
+                    <i class="fa-solid fa-magnifying-glass-chart mr-1"></i> Analisis Tata Bahasa
+                </button>
+                <button class="ai-preset-btn text-xs bg-amber-50 hover:bg-amber-100 text-amber-700 font-medium py-1.5 px-3 rounded-lg border border-amber-200 transition-colors" data-prompt="Berikan saran jawaban atau respon yang paling efektif dan profesional untuk pesan berikut: ">
+                    <i class="fa-solid fa-reply mr-1"></i> Saran Balasan
+                </button>
+            </div>
+
+            <!-- AI Chat Log Area -->
+            <div id="aiChatLog" class="h-80 overflow-y-auto bg-gray-50/70 border border-gray-200/80 rounded-2xl p-4 flex flex-col gap-4">
+                <div class="flex items-start gap-3 max-w-[85%]">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-blue-500 text-white flex items-center justify-center font-bold text-xs shadow-sm flex-shrink-0">
+                        AI
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl rounded-tl-none border border-gray-200 shadow-sm text-sm text-gray-800 space-y-2">
+                        <p class="font-semibold text-purple-700 flex items-center gap-1">
+                            <i class="fa-solid fa-sparkles"></i> Halo! Saya Asisten Komunikasi AI Anda.
+                        </p>
+                        <p class="text-gray-600 text-xs leading-relaxed">
+                            Saya dapat membantu Anda memoles kalimat, menyusun email profesional, menganalisis tata bahasa, atau menerjemahkan dengan nuansa konteks yang tepat. Ada yang bisa saya bantu?
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Input Box & Controls -->
+            <div class="flex flex-col gap-2">
+                <div class="relative flex items-center">
+                    <textarea id="aiInputText" class="w-full h-24 p-4 pr-14 bg-gray-50 border border-gray-200 rounded-2xl text-sm text-gray-800 placeholder-gray-400 focus:bg-white focus:border-purple-500 focus:outline-none resize-none" placeholder="Tuliskan pertanyaan, teks yang ingin dipoles, atau instruksi untuk AI..."></textarea>
+                    <button id="sendAiBtn" class="absolute right-3 bottom-3 w-10 h-10 bg-purple-600 hover:bg-purple-700 text-white rounded-xl flex items-center justify-center shadow-md transition-all hover:scale-105" title="Kirim Pesan">
+                        <i class="fa-solid fa-paper-plane text-sm"></i>
+                    </button>
+                </div>
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-[11px] text-gray-400">Tekan Enter untuk mengirim (Shift+Enter untuk baris baru)</span>
+                    <button id="clearAiChatBtn" class="text-xs text-gray-400 hover:text-red-500 transition-colors flex items-center gap-1">
+                        <i class="fa-solid fa-trash-can text-[10px]"></i> Bersihkan Percakapan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Key Modal -->
+        <div id="apiKeyModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+            <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                        <i class="fa-solid fa-key text-purple-600"></i> Pengaturan API Key Gemini
+                    </h3>
+                    <button id="closeApiKeyModal" class="text-gray-400 hover:text-gray-600 text-lg">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-gray-600 mb-4 leading-relaxed">
+                    Masukkan API Key Gemini Anda yang bisa didapatkan gratis di <a href="https://aistudio.google.com/" target="_blank" class="text-purple-600 underline font-semibold">Google AI Studio</a>. Kunci disimpan dengan aman di penyimpanan browser Anda.
+                </p>
+                <div class="space-y-4">
+                    <input type="password" id="apiKeyInput" placeholder="Tempel API Key Anda di sini..." class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-purple-500 font-mono">
+                    <div class="flex justify-end gap-2">
+                        <button id="saveApiKeyBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2.5 px-5 rounded-xl text-xs transition-colors">
+                            Simpan Key
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // UI Elements
+            const sourceLangSelect = document.getElementById('sourceLang');
+            const targetLangSelect = document.getElementById('targetLang');
+            const swapBtn = document.getElementById('swapBtn');
+            const inputText = document.getElementById('inputText');
+            const outputText = document.getElementById('outputText');
+            const translateBtn = document.getElementById('translateBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const statusMsg = document.getElementById('statusMsg');
+            const wordCountDisplay = document.getElementById('wordCount');
+            const speakSourceBtn = document.getElementById('speakSourceBtn');
+            const speakTargetBtn = document.getElementById('speakTargetBtn');
+
+            // Tabs Switcher Elements
+            const tabTranslator = document.getElementById('tabTranslator');
+            const tabAI = document.getElementById('tabAI');
+            const translatorView = document.getElementById('translatorView');
+            const aiView = document.getElementById('aiView');
+
+            // AI Assistant Elements
+            const aiInputText = document.getElementById('aiInputText');
+            const sendAiBtn = document.getElementById('sendAiBtn');
+            const aiChatLog = document.getElementById('aiChatLog');
+            const aiToneSelect = document.getElementById('aiTone');
+            const clearAiChatBtn = document.getElementById('clearAiChatBtn');
+            const presetBtns = document.querySelectorAll('.ai-preset-btn');
+
+            // API Key Modal Elements
+            const apiKeyModalBtn = document.getElementById('apiKeyModalBtn');
+            const apiKeyModal = document.getElementById('apiKeyModal');
+            const closeApiKeyModal = document.getElementById('closeApiKeyModal');
+            const apiKeyInput = document.getElementById('apiKeyInput');
+            const saveApiKeyBtn = document.getElementById('saveApiKeyBtn');
+            const apiKeyBtnText = document.getElementById('apiKeyBtnText');
+
+            function updateApiKeyStatus() {
+                const savedKey = localStorage.getItem('gemini_api_key');
+                if (apiKeyBtnText && apiKeyModalBtn) {
+                    if (savedKey) {
+                        apiKeyBtnText.textContent = 'API Key Aktif';
+                        apiKeyModalBtn.className = 'bg-emerald-100 hover:bg-emerald-200 text-emerald-700 text-xs font-semibold py-2 px-3 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer';
+                    } else {
+                        apiKeyBtnText.textContent = 'Set API Key';
+                        apiKeyModalBtn.className = 'bg-amber-100 hover:bg-amber-200 text-amber-700 text-xs font-semibold py-2 px-3 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer';
+                    }
+                }
+            }
+
+            if (apiKeyModalBtn) {
+                apiKeyModalBtn.addEventListener('click', () => {
+                    if (apiKeyInput) apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
+                    if (apiKeyModal) apiKeyModal.classList.remove('hidden');
+                });
+            }
+
+            if (closeApiKeyModal) {
+                closeApiKeyModal.addEventListener('click', () => {
+                    if (apiKeyModal) apiKeyModal.classList.add('hidden');
+                });
+            }
+
+            if (saveApiKeyBtn) {
+                saveApiKeyBtn.addEventListener('click', () => {
+                    const key = apiKeyInput ? apiKeyInput.value.trim() : '';
+                    if (key) {
+                        localStorage.setItem('gemini_api_key', key);
+                    } else {
+                        localStorage.removeItem('gemini_api_key');
+                    }
+                    updateApiKeyStatus();
+                    if (apiKeyModal) apiKeyModal.classList.add('hidden');
+                });
+            }
+
+            updateApiKeyStatus();
+
+            let aiConversationHistory = [];
+
+            if (tabTranslator && tabAI && translatorView && aiView) {
+                tabTranslator.addEventListener('click', () => {
+                    tabTranslator.className = "flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-blue-600 shadow-sm";
+                    tabAI.className = "flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition-all text-gray-600 hover:text-gray-900";
+                    translatorView.classList.remove('hidden');
+                    aiView.classList.add('hidden');
+                });
+
+                tabAI.addEventListener('click', () => {
+                    tabAI.className = "flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-purple-600 shadow-sm";
+                    tabTranslator.className = "flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold transition-all text-gray-600 hover:text-gray-900";
+                    aiView.classList.remove('hidden');
+                    translatorView.classList.add('hidden');
+                });
+            }
+
+            const MAX_WORDS = 1000;
+
+            if (inputText) {
+                inputText.addEventListener('input', () => {
+                    let text = inputText.value;
+                    let words = text.trim() === '' ? [] : text.trim().split(/\s+/);
+                    
+                    if (words.length > MAX_WORDS) {
+                        words = words.slice(0, MAX_WORDS);
+                        inputText.value = words.join(' ');
+                    }
+                    
+                    if (wordCountDisplay) {
+                        wordCountDisplay.textContent = `${words.length} / ${MAX_WORDS} kata`;
+                    }
+                });
+            }
+
+            async function performTranslation() {
+                if (!sourceLangSelect || !targetLangSelect || !inputText || !outputText || !translateBtn) return;
+
+                const sourceLang = sourceLangSelect.value;
+                const targetLang = targetLangSelect.value;
+                let text = inputText.value.trim();
+
+                if (!text) {
+                    outputText.value = '';
+                    return;
+                }
+
+                if (sourceLang === targetLang) {
+                    outputText.value = text;
+                    return;
+                }
+
+                const originalBtnHtml = translateBtn.innerHTML;
+                translateBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xl"></i><span>Translating...</span>';
+                translateBtn.disabled = true;
+                translateBtn.classList.add('opacity-75', 'cursor-not-allowed');
+                outputText.value = 'Sedang menerjemahkan...';
+
+                try {
+                    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang}&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
+                    
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('Jaringan bermasalah atau limit akses');
+                    
+                    const data = await response.json();
+                    
+                    let translatedText = '';
+                    if (data && data[0]) {
+                        data[0].forEach(segment => {
+                            if (segment[0]) translatedText += segment[0];
+                        });
+                    }
+                    
+                    outputText.value = translatedText || text;
+                    
+                } catch (error) {
+                    console.error("Translation Error:", error);
+                    outputText.value = "[Gagal terhubung. Pastikan internet Anda aktif untuk menerjemahkan kalimat kompleks.]\n\nTeks Asli:\n" + text;
+                } finally {
+                    translateBtn.innerHTML = originalBtnHtml;
+                    translateBtn.disabled = false;
+                    translateBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                }
+            }
+
+            if (swapBtn) {
+                swapBtn.addEventListener('click', () => {
+                    const icon = swapBtn.querySelector('i');
+                    if (icon) {
+                        icon.style.transform = 'rotate(180deg)';
+                        icon.style.transition = 'transform 0.3s ease';
+                        setTimeout(() => { icon.style.transform = 'rotate(0deg)'; }, 300);
+                    }
+
+                    if (sourceLangSelect && targetLangSelect && inputText && outputText) {
+                        const tempLang = sourceLangSelect.value;
+                        sourceLangSelect.value = targetLangSelect.value;
+                        targetLangSelect.value = tempLang;
+
+                        const tempText = inputText.value;
+                        inputText.value = outputText.value;
+                        outputText.value = tempText;
+
+                        const event = new Event('input');
+                        inputText.dispatchEvent(event);
+
+                        if (inputText.value) {
+                            performTranslation();
+                        }
+                    }
+                });
+            }
+
+            if (translateBtn) translateBtn.addEventListener('click', performTranslation);
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    if (inputText) inputText.value = '';
+                    if (outputText) outputText.value = '';
+                    if (wordCountDisplay) wordCountDisplay.textContent = `0 / ${MAX_WORDS} kata`;
+                    if (inputText) inputText.focus();
+                });
+            }
+
+            if (copyBtn) {
+                copyBtn.addEventListener('click', () => {
+                    if (!outputText || !outputText.value || outputText.value.startsWith('Sedang menerjemahkan') || outputText.value.startsWith('[Gagal')) return;
+
+                    outputText.select();
+                    document.execCommand('copy');
+                    
+                    if (statusMsg) {
+                        statusMsg.style.opacity = '1';
+                        setTimeout(() => {
+                            statusMsg.style.opacity = '0';
+                        }, 2000);
+                    }
+                    
+                    window.getSelection().removeAllRanges();
+                });
+            }
+
+            function speakText(text, langCode, buttonEl) {
+                if (!('speechSynthesis' in window)) {
+                    if (statusMsg) {
+                        statusMsg.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> Fitur suara tidak didukung di browser ini';
+                        statusMsg.className = 'text-sm text-amber-600 font-medium opacity-100 transition-opacity';
+                        setTimeout(() => { statusMsg.className = 'text-sm text-green-600 font-medium opacity-0 transition-opacity'; }, 3000);
+                    }
+                    return;
+                }
+
+                if (!text || text.trim() === '' || text.startsWith('Sedang menerjemahkan') || text.startsWith('[Gagal')) return;
+
+                window.speechSynthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                const langMap = {
+                    'en': 'en-US',
+                    'id': 'id-ID',
+                    'es': 'es-ES',
+                    'fr': 'fr-FR'
+                };
+                utterance.lang = langMap[langCode] || langCode || 'id-ID';
+
+                if (buttonEl) {
+                    const icon = buttonEl.querySelector('i');
+                    const originalIconClass = icon ? icon.className : '';
+                    if (icon) icon.className = 'fa-solid fa-volume-high text-blue-600 animate-pulse';
+
+                    utterance.onend = () => { if (icon) icon.className = originalIconClass; };
+                    utterance.onerror = () => { if (icon) icon.className = originalIconClass; };
+                }
+
+                window.speechSynthesis.speak(utterance);
+            }
+
+            if (speakSourceBtn) {
+                speakSourceBtn.addEventListener('click', () => {
+                    if (inputText && sourceLangSelect) speakText(inputText.value, sourceLangSelect.value, speakSourceBtn);
+                });
+            }
+
+            if (speakTargetBtn) {
+                speakTargetBtn.addEventListener('click', () => {
+                    if (outputText && targetLangSelect) speakText(outputText.value, targetLangSelect.value, speakTargetBtn);
+                });
+            }
+            
+            if (sourceLangSelect) {
+                sourceLangSelect.addEventListener('change', () => {
+                    if (inputText && inputText.value) performTranslation();
+                });
+            }
+
+            if (targetLangSelect) {
+                targetLangSelect.addEventListener('change', () => {
+                    if (inputText && inputText.value) performTranslation();
+                });
+            }
+
+            function parseMarkdown(text) {
+                if (!text) return '';
+                let html = text
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/`([^`]+)`/g, '<code class="bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded text-xs">$1</code>')
+                    .replace(/^\* (.*$)/gim, '<li class="ml-4 list-disc">$1</li>')
+                    .replace(/\n/g, '<br>');
+                return html;
+            }
+
+            function appendUserMessage(text) {
+                if (!aiChatLog) return;
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'flex items-start gap-3 justify-end';
+                msgDiv.innerHTML = `
+                    <div class="bg-purple-600 text-white p-3.5 rounded-2xl rounded-tr-none shadow-sm text-sm max-w-[85%] leading-relaxed">
+                        ${text.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>")}
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center font-bold text-xs flex-shrink-0">
+                        Anda
+                    </div>
+                `;
+                aiChatLog.appendChild(msgDiv);
+                aiChatLog.scrollTop = aiChatLog.scrollHeight;
+            }
+
+            function appendAiMessage(markdownText) {
+                if (!aiChatLog) return;
+                const msgId = 'ai-msg-' + Date.now();
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'flex items-start gap-3 max-w-[85%]';
+                
+                const formattedContent = parseMarkdown(markdownText);
+
+                msgDiv.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-blue-500 text-white flex items-center justify-center font-bold text-xs shadow-sm flex-shrink-0">
+                        AI
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl rounded-tl-none border border-gray-200 shadow-sm text-sm text-gray-800 space-y-2 relative group">
+                        <div id="${msgId}" class="leading-relaxed text-gray-700">${formattedContent}</div>
+                        <div class="flex items-center gap-2 pt-2 border-t border-gray-100 text-xs">
+                            <button class="speak-ai-btn text-gray-400 hover:text-purple-600 p-1 rounded transition-colors" title="Dengarkan teks">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                            <button class="copy-ai-btn text-gray-400 hover:text-purple-600 p-1 rounded transition-colors" title="Salin teks">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                aiChatLog.appendChild(msgDiv);
+                aiChatLog.scrollTop = aiChatLog.scrollHeight;
+
+                const copyBtnEl = msgDiv.querySelector('.copy-ai-btn');
+                if (copyBtnEl) {
+                    copyBtnEl.addEventListener('click', (e) => {
+                        const targetContent = msgDiv.querySelector(`#${msgId}`);
+                        const rawText = targetContent ? targetContent.innerText : '';
+                        document.execCommand('copy');
+                        const btn = e.currentTarget;
+                        btn.innerHTML = '<i class="fa-solid fa-check text-green-500"></i>';
+                        setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i>'; }, 2000);
+                    });
+                }
+
+                const speakBtnEl = msgDiv.querySelector('.speak-ai-btn');
+                if (speakBtnEl) {
+                    speakBtnEl.addEventListener('click', (e) => {
+                        const targetContent = msgDiv.querySelector(`#${msgId}`);
+                        const rawText = targetContent ? targetContent.innerText : '';
+                        speakText(rawText, 'id-ID', e.currentTarget);
+                    });
+                }
+            }
+
+            function appendLoadingMessage() {
+                if (!aiChatLog) return null;
+                const loadId = 'loading-' + Date.now();
+                const msgDiv = document.createElement('div');
+                msgDiv.id = loadId;
+                msgDiv.className = 'flex items-start gap-3 max-w-[85%]';
+                msgDiv.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-blue-500 text-white flex items-center justify-center font-bold text-xs shadow-sm flex-shrink-0">
+                        AI
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl rounded-tl-none border border-gray-200 shadow-sm text-sm text-gray-500 flex items-center gap-2">
+                        <i class="fa-solid fa-spinner fa-spin text-purple-600"></i>
+                        <span>AI sedang memproses balasan terinci...</span>
+                    </div>
+                `;
+                aiChatLog.appendChild(msgDiv);
+                aiChatLog.scrollTop = aiChatLog.scrollHeight;
+                return loadId;
+            }
+
+            async function handleSendAiMessage() {
+                if (!aiInputText) return;
+                const userQuery = aiInputText.value.trim();
+                if (!userQuery) return;
+
+                const tone = aiToneSelect ? aiToneSelect.value : 'formal';
+                const toneMap = {
+                    'formal': 'Gaya Bahasa: Formal, Profesional, Terstruktur, dan Luas. Gunakan tata bahasa terbaik.',
+                    'business': 'Gaya Bahasa: Bisnis, Komersial, Diplomatik, dan Persuasif.',
+                    'academic': 'Gaya Bahasa: Akademis, Sangat Terinci, Analitis, dan Jelas.',
+                    'casual': 'Gaya Bahasa: Santai, Ramah, dan Mudah Dipahami.'
+                };
+
+                appendUserMessage(userQuery);
+                aiInputText.value = '';
+                
+                const loadingId = appendLoadingMessage();
+
+                const systemPrompt = `Anda adalah Asisten Pakar Komunikasi Multibahasa dan Penerjemahan Profesional. Tugas Anda adalah memberikan jawaban yang terinci, jelas, profesional, dan sangat membantu terkait konsultasi teks, tata bahasa, penyempurnaan kalimat, draf email, atau pertanyaan linguistik pengguna.
+                Aturan Khusus: ${toneMap[tone] || ''}. Gunakan format yang rapi (seperti poin-poin atau cetak tebal) bila menyajikan penjelasan.`;
+
+                aiConversationHistory.push({ role: "user", parts: [{ text: userQuery }] });
+
+                const apiKey = localStorage.getItem('gemini_api_key') || "";
+                if (!apiKey) {
+                    if (loadingId) {
+                        const loadingEl = document.getElementById(loadingId);
+                        if (loadingEl) loadingEl.remove();
+                    }
+                    
+                    appendAiMessage("⚠️ **API Key Belum Diatur**\n\nSilakan klik tombol **Set API Key** di pojok kanan atas tampilan AI untuk memasukkan API Key Gemini Anda dari [Google AI Studio](https://aistudio.google.com/). Key Anda akan disimpan secara aman di browser local storage Anda.");
+                    return;
+                }
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: aiConversationHistory,
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    }
+                };
+
+                let attempts = 0;
+                let maxAttempts = 3;
+                let delay = 1000;
+                let aiResponseText = '';
+
+                while (attempts < maxAttempts) {
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                        const result = await response.json();
+                        aiResponseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                        break;
+                    } catch (err) {
+                        attempts++;
+                        if (attempts >= maxAttempts) {
+                            console.error("AI Generation Error:", err);
+                            aiResponseText = "Maaf, terjadi masalah saat menghubungkan ke layanan AI. Pastikan koneksi internet Anda aktif dan API Key Anda valid.";
+                        } else {
+                            await new Promise(res => setTimeout(res, delay));
+                            delay *= 2;
+                        }
+                    }
+                }
+
+                if (loadingId) {
+                    const loadingEl = document.getElementById(loadingId);
+                    if (loadingEl) loadingEl.remove();
+                }
+
+                appendAiMessage(aiResponseText);
+                aiConversationHistory.push({ role: "model", parts: [{ text: aiResponseText }] });
+            }
+
+            if (sendAiBtn) {
+                sendAiBtn.addEventListener('click', handleSendAiMessage);
+            }
+
+            if (aiInputText) {
+                aiInputText.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSendAiMessage();
+                    }
+                });
+            }
+
+            if (presetBtns) {
+                presetBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const prompt = btn.getAttribute('data-prompt');
+                        if (aiInputText && prompt) {
+                            aiInputText.value = prompt;
+                            aiInputText.focus();
+                        }
+                    });
+                });
+            }
+
+            if (clearAiChatBtn) {
+                clearAiChatBtn.addEventListener('click', () => {
+                    aiConversationHistory = [];
+                    if (aiChatLog) {
+                        aiChatLog.innerHTML = `
+                            <div class="flex items-start gap-3 max-w-[85%]">
+                                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-blue-500 text-white flex items-center justify-center font-bold text-xs shadow-sm flex-shrink-0">
+                                    AI
+                                </div>
+                                <div class="bg-white p-4 rounded-2xl rounded-tl-none border border-gray-200 shadow-sm text-sm text-gray-800 space-y-2">
+                                    <p class="font-semibold text-purple-700 flex items-center gap-1">
+                                        <i class="fa-solid fa-sparkles"></i> Riwayat Dibersihkan
+                                    </p>
+                                    <p class="text-gray-600 text-xs leading-relaxed">
+                                        Silakan ketik pertanyaan atau konsultasi baru Anda!
+                                    </p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
